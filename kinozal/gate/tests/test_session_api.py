@@ -2,7 +2,7 @@
 
 import pytest
 
-from helpers import bot, chat
+from helpers import bot, chat, fresh_gate
 
 
 @pytest.mark.parametrize("method", ["POST", "PATCH", "GET", "DELETE"])
@@ -10,6 +10,14 @@ def test_the_session_api_needs_the_bot_token(client, method):
     assert client.request(method, "/_gate/api/session").status_code == 401
     assert client.request(method, "/_gate/api/session", headers={"Authorization": "Bearer nope"}).status_code == 401
     assert bot(client, "GET").json() == {"active": False}
+
+
+@pytest.mark.parametrize("token", ["short-token", "a" * 15, "x" * 20 + " # comment", '"' + "x" * 20 + '"'])
+def test_a_weak_or_mangled_api_token_stops_the_gate_at_start(gate, monkeypatch, token):
+    """The token is 16 or more of A-Z a-z 0-9 _ -, or the gate would run with a token the bot cannot match."""
+    monkeypatch.setenv("GATE_API_TOKEN", token)
+    with pytest.raises(SystemExit, match="GATE_API_TOKEN"):
+        fresh_gate()
 
 
 def test_an_open_session_answers_with_its_code_start_and_title(client):

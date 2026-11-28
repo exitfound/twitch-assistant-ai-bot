@@ -16,7 +16,7 @@ from websockets.sync.client import connect
 
 OWNCAST = os.environ.get("OWNCAST_URL", "")
 OWNCAST_PASSWORD = os.environ.get("OWNCAST_ADMIN_PASSWORD", "")
-TOKEN = "bot-token"
+TOKEN = "bot-token-for-tests"
 CHANNEL_ID = "100"
 
 

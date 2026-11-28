@@ -1,4 +1,4 @@
-"""The chat bridge Twitch → cinema hall while a session is open (docs/KINOZAL.md «Мост чатов»).
+"""The chat bridge Twitch → cinema hall while a session is open (docs/KINOZAL.md «Мост между чатами»).
 
 Every Twitch line – the viewers' and the bot's own, not commands – goes to the gate's chat API
 as `texts.film_bridge_to_hall`, with the author's colour, badges and the line's emotes (look()).

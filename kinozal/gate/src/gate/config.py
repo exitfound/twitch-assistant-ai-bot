@@ -4,10 +4,14 @@ Modules read them as config.NAME at call time, so a test patches one place.
 """
 
 import os
+import re
 from pathlib import Path
 
 SECRET = os.environ["GATE_SECRET"].encode()
 API_TOKEN = os.environ["GATE_API_TOKEN"]
+# The bot sends it in a header: a short or odd token is refused at start rather than guessed or mangled
+if not re.fullmatch(r"[A-Za-z0-9_-]{16,}", API_TOKEN):
+    raise SystemExit("GATE_API_TOKEN: 16 or more of A-Z a-z 0-9 _ - (openssl rand -hex 24)")
 CODE_LEN = int(os.environ.get("GATE_CODE_LEN", "4"))
 LEASE = int(os.environ.get("GATE_LEASE_SECONDS", "180"))
 PUBLIC_URL = os.environ["GATE_PUBLIC_URL"].rstrip("/")

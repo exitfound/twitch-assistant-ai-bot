@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Архитектура кинозала</title>
+  <desc id="desc">OBS шлёт основной выход в Twitch, а сцену с фильмом – фильтром Branch Output в Owncast на сервере кинозала. На сервере Caddy принимает зрителей и спрашивает шлюз, пускать ли их; шлюз ведёт сеанс по командам бота, сверяет баны и пересылает строки чата между Owncast и Twitch.</desc>
+
+  <defs>
+    <marker id="a" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L14 7 L0 14 z" fill="#BBAAFF"/>
+    </marker>
+    <marker id="t" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L14 7 L0 14 z" fill="#A970FF"/>
+    </marker>
+    <marker id="g" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L14 7 L0 14 z" fill="#8A8A8A"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="660" rx="24" fill="#0B0B0B"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+
+    <!-- Streamer's side -->
+    <text x="48" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5" fill="#9A9A9A">СТРИМЕР</text>
+
+    <g id="obs">
+      <rect x="40" y="76" width="260" height="128" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+      <text x="62" y="114" font-size="26" font-weight="700" fill="#F2F2F2">OBS</text>
+      <text x="62" y="148" font-size="20" fill="#CFCFCF">Program → Twitch</text>
+      <text x="62" y="180" font-size="20" fill="#CFCFCF">Branch Output → зал</text>
+    </g>
+
+    <g id="twitch">
+      <rect x="40" y="284" width="260" height="128" rx="14" fill="#1A1A1A" stroke="#A970FF" stroke-width="2"/>
+      <text x="62" y="322" font-size="26" font-weight="700" fill="#F2F2F2">Twitch</text>
+      <text x="62" y="356" font-size="20" fill="#C9B3FF">эфир с заглушкой</text>
+      <text x="62" y="384" font-size="20" fill="#C9B3FF">и чат канала</text>
+    </g>
+
+    <g id="bot">
+      <rect x="40" y="492" width="260" height="128" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+      <text x="62" y="530" font-size="26" font-weight="700" fill="#F2F2F2">Бот</text>
+      <text x="62" y="564" font-size="20" fill="#CFCFCF">!film, отметка</text>
+      <text x="62" y="596" font-size="20" fill="#CFCFCF">раз в минуту, мост</text>
+    </g>
+
+    <!-- OBS → Twitch -->
+    <path d="M170 212 L170 263" stroke="#A970FF" stroke-width="3" marker-end="url(#t)"/>
+    <text x="182" y="250" font-size="18" fill="#C9B3FF">RTMP</text>
+    <!-- Twitch ↔ bot: the bot reads and writes the channel chat -->
+    <path d="M170 433 L170 471" stroke="#8A8A8A" stroke-width="2.5" marker-start="url(#g)" marker-end="url(#g)"/>
+    <text x="158" y="458" font-size="18" fill="#9A9A9A" text-anchor="end">чат</text>
+
+    <!-- Server -->
+    <rect x="360" y="40" width="572" height="580" rx="20" fill="#111111" stroke="#333" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="384" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5" fill="#9A9A9A">СЕРВЕР КИНОЗАЛА · DOCKER COMPOSE</text>
+
+    <g id="owncast">
+      <rect x="392" y="104" width="300" height="168" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+      <text x="414" y="142" font-size="26" font-weight="700" fill="#F2F2F2">Owncast</text>
+      <text x="414" y="176" font-size="20" fill="#CFCFCF">приём RTMP :1935</text>
+      <text x="414" y="206" font-size="20" fill="#CFCFCF">HLS без перекодирования</text>
+      <text x="414" y="236" font-size="20" fill="#CFCFCF">плеер и чат</text>
+    </g>
+
+    <g id="gate">
+      <rect x="392" y="388" width="300" height="200" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+      <text x="414" y="426" font-size="26" font-weight="700" fill="#F2F2F2">Шлюз</text>
+      <text x="414" y="460" font-size="20" fill="#CFCFCF">вход: Twitch и код</text>
+      <text x="414" y="490" font-size="20" fill="#CFCFCF">сеанс и его аренда</text>
+      <text x="414" y="520" font-size="20" fill="#CFCFCF">мост чатов, баны</text>
+      <text x="414" y="554" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A">FastAPI · /data</text>
+    </g>
+
+    <g id="caddy">
+      <rect x="752" y="104" width="148" height="484" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+      <text x="826" y="142" font-size="26" font-weight="700" fill="#F2F2F2" text-anchor="middle">Caddy</text>
+      <text x="826" y="176" font-size="20" fill="#CFCFCF" text-anchor="middle">TLS</text>
+      <text x="826" y="206" font-size="20" fill="#CFCFCF" text-anchor="middle">:80 :443</text>
+      <text x="826" y="338" font-size="20" fill="#CFCFCF" text-anchor="middle">forward_auth</text>
+      <text x="826" y="368" font-size="20" fill="#CFCFCF" text-anchor="middle">заголовки</text>
+      <text x="826" y="398" font-size="20" fill="#CFCFCF" text-anchor="middle">админка</text>
+      <text x="826" y="428" font-size="20" fill="#CFCFCF" text-anchor="middle">закрыта</text>
+    </g>
+
+    <!-- OBS → Owncast -->
+    <path d="M308 140 L371 140" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <text x="310" y="128" font-size="18" fill="#BBAAFF">RTMP</text>
+
+    <!-- Caddy → Owncast and gate -->
+    <path d="M744 188 L713 188" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <text x="722" y="176" font-size="18" fill="#BBAAFF" text-anchor="middle">сайт</text>
+    <path d="M744 488 L713 488" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <text x="722" y="476" font-size="18" fill="#BBAAFF" text-anchor="middle">/_gate</text>
+
+    <!-- gate ↔ Owncast: admin API inside the compose network -->
+    <path d="M542 293 L542 367" stroke="#8A8A8A" stroke-width="2.5" marker-start="url(#g)" marker-end="url(#g)"/>
+    <text x="556" y="324" font-size="18" fill="#9A9A9A">admin API</text>
+    <text x="556" y="348" font-size="18" fill="#9A9A9A">чат, баны</text>
+
+    <!-- Bot → gate -->
+    <path d="M308 556 L371 556" stroke="#8A8A8A" stroke-width="2.5" marker-end="url(#g)"/>
+    <text x="310" y="544" font-size="18" fill="#9A9A9A">API</text>
+
+    <!-- gate → Twitch: hall lines as the viewer -->
+    <path d="M384 428 C 352.5 428, 352.5 348, 321 348" fill="none" stroke="#A970FF" stroke-width="2.5" marker-end="url(#t)"/>
+    <text x="182" y="458" font-size="18" fill="#C9B3FF">зал → Twitch</text>
+
+    <!-- Viewers -->
+    <text x="992" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5" fill="#9A9A9A">ЗРИТЕЛИ</text>
+    <g id="viewers">
+      <rect x="992" y="270" width="168" height="128" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+      <text x="1076" y="312" font-size="24" font-weight="700" fill="#F2F2F2" text-anchor="middle">Браузер</text>
+      <text x="1076" y="346" font-size="20" fill="#CFCFCF" text-anchor="middle">ссылка и код</text>
+      <text x="1076" y="374" font-size="20" fill="#CFCFCF" text-anchor="middle">из !film</text>
+    </g>
+    <g id="dock">
+      <rect x="992" y="470" width="168" height="100" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+      <text x="1076" y="510" font-size="22" font-weight="700" fill="#F2F2F2" text-anchor="middle">Док в OBS</text>
+      <text x="1076" y="542" font-size="20" fill="#CFCFCF" text-anchor="middle">чат стримера</text>
+    </g>
+    <path d="M984 334 L921 334" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <text x="946" y="322" font-size="18" fill="#BBAAFF" text-anchor="middle">HTTPS</text>
+    <path d="M984 520 L921 520" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+  </g>
+</svg>

@@ -1,9 +1,10 @@
 # CLAUDE.md – kinozal/
 
 The cinema hall's server: the layout, the commands and the rules of this directory. The root `CLAUDE.md` still applies
-(the en dash, English comments, comments that state the current state, docs updated in the same change). How each
-mechanic works is in `docs/KINOZAL.md` (Russian): the server, OBS, the bot's `!film` and setup from scratch in one
-document; a «Docs:» pointer below names the topic of a section there.
+(the en dash, English comments, comments that state the current state, docs updated in the same change).
+`docs/KINOZAL.md` (Russian) is the guide for a person setting the hall up: the architecture in brief, setup from
+scratch with OBS, a film night, updates and maintenance; a «Docs:» pointer below names a section there. The
+mechanics of the gate and the page live in this file and in each module's docstring, not in the guide.
 
 ## What it is
 
@@ -14,7 +15,7 @@ out (`.dockerignore`). The bot's side of the hall is `src/twitch/local/film/` (`
 The two meet only over the gate's HTTP API: the bot opens, renames and closes the session (`/_gate/api/session`, its
 calls renew a lease) and sends Twitch lines (`/_gate/api/chat`), with Bearer `FILM_API_TOKEN` = `GATE_API_TOKEN`. Hall
 lines go to Twitch from the gate itself, as each viewer, with the viewer's token and the `HALL_MARK` = `FILM_HALL_MARK`
-prefix. Docs: the architecture, the chat bridge
+prefix. Docs: the architecture
 
 ## Layout
 
@@ -29,7 +30,7 @@ prefix. Docs: the architecture, the chat bridge
 | `gate/Dockerfile` | the gate's image: `python:3.14-slim`, the lock installed with `--require-hashes`, the package from `src/gate/` (`.dockerignore` keeps bytecode out), a non-root user |
 | `owncast/custom.js` | the page's and the chat's behaviour, ES5, in named sections under `// ====` banners; `TEXT`, `txt()` and `RU_READERS` at the top; the channel is the `__TWITCH_CHANNEL__` placeholder, which `style` and `setup` replace with `TWITCH_CHANNEL` on upload |
 | `owncast/custom.css` | the page's styles, in named sections under `/* ==== */` banners |
-| `owncast/avatar.webp`, `logo.*` | the streamer's avatar (embedded into the CSS on upload) and the logo |
+| `owncast/logo.png`, `logo.svg`, `avatar.webp` | Owncast's logo (`setup`) and the avatar under the player when `KINOZAL_AVATAR` is unset; its source; this repository's channel avatar, an example for `KINOZAL_AVATAR` (embedded into the CSS on upload) |
 | `kinozal.sh` | Owncast's settings, run on the server itself: `setup`, `style`, `link`; values from `kinozal/.env` beside it, the environment wins |
 | `.env.example` | the server's `kinozal/.env`: its secrets, domain, channel, API token, the hall's Twitch app |
 | `Makefile` | the checks in `python:3.14-slim`: `check`, `lint`, `format`, `audit`, `test`, `lock` |
@@ -85,8 +86,56 @@ make -C kinozal lock               # After editing gate/requirements*.in
 A local Owncast takes `OWNCAST_API`, `OWNCAST_ADMIN_PASSWORD` and `TWITCH_CHANNEL` from the environment:
 `OWNCAST_API=http://127.0.0.1:18080 OWNCAST_ADMIN_PASSWORD=testpass TWITCH_CHANNEL=somechannel kinozal/kinozal.sh style`.
 
-The root `make check`, `make lint` and `make audit` leave `kinozal/` out. A local Owncast with a stream, the whole
-stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local checks.
+The root `make check`, `make lint` and `make audit` leave `kinozal/` out.
+
+## Local checks
+
+```bash
+# Owncast with a test stream: the gate's chat tests and the page checks run against it
+docker run -d --name oc-test -p 127.0.0.1:18080:8080 -p 127.0.0.1:19350:1935 owncast/owncast:0.3.0 -adminpassword testpass -streamkey testkey
+docker run -d --rm --name oc-stream --network host linuxserver/ffmpeg -re -f lavfi -i testsrc=size=320x180:rate=15 -f lavfi -i sine \
+  -c:v libx264 -preset ultrafast -g 30 -c:a aac -f flv rtmp://127.0.0.1:19350/live/testkey
+OWNCAST_URL=http://127.0.0.1:18080 OWNCAST_ADMIN_PASSWORD=testpass make -C kinozal test
+
+# The whole stack behind Caddy on kz.localhost: for the Caddyfile and the gate's pages (CSP)
+docker network create kz-test && docker network connect --alias owncast kz-test oc-test
+docker build -t kz-gate kinozal/gate
+docker run -d --name kz-gate --network kz-test --network-alias gate -e GATE_SECRET=s -e GATE_API_TOKEN=testtokentesttoken \
+  -e TWITCH_CHANNEL=somechannel -e GATE_PUBLIC_URL=https://kz.localhost:18443 -e OWNCAST_ADMIN_PASSWORD=testpass kz-gate
+docker run -d --name kz-caddy --network kz-test -e KINOZAL_DOMAIN=kz.localhost -p 127.0.0.1:18443:443 \
+  -v "$PWD/kinozal/caddy:/etc/caddy:ro" caddy:2.11.9-alpine
+curl -sk --resolve kz.localhost:18443:127.0.0.1 -X POST -H 'Authorization: Bearer testtokentesttoken' \
+  https://kz.localhost:18443/_gate/api/session    # a session and its code
+docker rm -f kz-gate kz-caddy && docker network rm kz-test
+```
+
+- Without Owncast the chat tests skip; without a live stream, the ones where a viewer writes. They leave their users
+  and tokens in Owncast and do not depend on them. Without the hall's Twitch app the entry takes the code alone.
+- Chat lines by hand: an integration token (`POST /api/admin/accesstokens/create`, name «Nick [TW]») →
+  `POST /api/integrations/chat/send`; a moderator: `POST /api/admin/chat/users/setmoderator`.
+- `tools/*.cjs` (Playwright from `PLAYWRIGHT_PATH`, its `node_modules/playwright`, or `NODE_PATH`): a `ru-RU` browser,
+  whose labels are longer; the gate's routes faked by `page.route`; screenshots in `tools/shots/` (outside git).
+  `moderation.cjs [firefox]` – row buttons, the second-press ban, the «Баны» window, the reconnect plate;
+  `layout-audit.cjs [size]` – 19 sizes; `chat-scroll.cjs [firefox]` – autoscroll.
+- Behind the local Caddy: `ignoreHTTPSErrors`; Chromium's Service Worker error comes from the self-signed
+  certificate and Playwright's Firefox does not play H.264 – test artefacts, not the site's. CSP violations show in
+  the console (`securitypolicyviolation`). A real scrollbar only in real Firefox (`Xvfb :99`, `headless: false`).
+
+## Owncast 0.3.0 behaviour the gate relies on
+
+Checked again on any change of the Owncast image tag.
+
+- Disabling a chat user bans the IPs of its connections (from `X-Forwarded-For`, which Caddy sets); enabling the user
+  does not lift the IP ban, so `unban()` lifts both.
+- Integration names are reserved: a viewer registering one gets a suffix, hence the `[TW]` tail of a twin.
+- A disabled integration shows in neither the disabled list nor the token list, only as `user.disabledAt` in
+  `GET /api/admin/chat/messages` (the whole history, newest first). An integration reads the last 50 messages, with
+  `HAS_ADMIN_ACCESS`.
+- External `<img src>` in messages is cut down to its `alt`: the page draws emotes itself.
+- After a stream ends the chat is closed to viewers and their lines are dropped.
+- `customjavascript` loads after React; `autoplay` takes `off`, `always`, `sound-only`; the volume is localStorage
+  `owncast_volume`; translations follow the browser or `?lang=`.
+- A chat websocket closed right after `NAME_CHANGE` stops lines from other viewers (the nick reset invariant below).
 
 ## Config and secrets
 
@@ -95,8 +144,11 @@ stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local 
 - **The server's `kinozal/.env`** is filled in by hand from `.env.example`: the server's own secrets
   (`OWNCAST_ADMIN_PASSWORD`, `OWNCAST_STREAM_KEY`, `GATE_SECRET`), generated there once, and the values shared with
   the bot. Compose reads it for `${...}`; the required ones are `${VAR:?}`, so the stack does not start without them.
-  `kinozal.sh` reads the same file; a value in it holds no trailing comment, since the script takes the whole line.
-- **`.env.example` here is English**, like the rest of `kinozal/`; the root `.env.example` stays Russian.
+  `kinozal.sh` reads the same file the way compose does (`from_env()`: quotes, a trailing ` #` comment, CR), so a
+  value means the same to both. The gate refuses to start on a `GATE_API_TOKEN` shorter than 16 or outside
+  `A-Z a-z 0-9 _ -`.
+- **`.env.example` here has no comments**: every variable with a fake example value that passes the checks of
+  compose, `kinozal.sh` and the gate. What each one means is in docs/KINOZAL.md, «Настройки и секреты».
 - **No tracked file holds an operator's host, domain, channel or secret.** A new server value goes to `.env.example`
   and docs/KINOZAL.md, «Настройки и секреты». Docs: settings and secrets
 
@@ -121,7 +173,7 @@ stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local 
   (browsers drop a tab, and `/<tab>/evil.com` becomes `//evil.com`).
 - **A twin's ban is kept by Twitch account and outlives the chat history**, the only place Owncast shows it. A 401 on a
   twin is checked for a ban before a new token is taken, and an unexplained 401 never falls back to the shared «Twitch»
-  sender. Docs: moderation and bans
+  sender.
 - **The entry page's card is `.box`**: its RU | EN script fetches the switch link and swaps that element in place.
   A page the gate renders keeps its whole content inside it.
 - **Russian is only what the web interface shows**: the page texts in `TEXT` (`custom.js`, `gate/src/gate/texts.py`) in
@@ -144,7 +196,7 @@ stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local 
 - A new text of the page or the entry page goes into `TEXT` (`custom.js`, `gate/src/gate/texts.py`) in both languages,
   never inline.
 - Owncast takes its language only from `?lang=`, else from the browser; the gate adds `?lang=en` on the way to the
-  site, `custom.js` keeps it. Docs: the languages
+  site, `custom.js` keeps it.
 - **No `@import` in `custom.css`**: Owncast inserts it into a `<style>` after the page loads, and Firefox holds a
   sheet with an import until the imported URL answers, so the page shows Owncast's own look first. The fonts are
   linked by `custom.js` «fonts»; the offline banner's text stays hidden until they are in (`kz-fonts`).
@@ -152,7 +204,9 @@ stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local 
   the feed. A row to hide gets 1px.
 - Owncast selectors match by substring (`[class*="…"]`), never `[class$=…]`: antd appends classes.
 - React redraws the page: own elements are inserted again from an observer; own buttons over the player need
-  `z-index` > 100; own key handlers run in the capture phase. The rest: docs/KINOZAL.md, the known traps.
+  `z-index` > 100; own key handlers run in the capture phase (video.js stops key events from bubbling).
+- The page has no scroll of its own (`overflow: hidden`): antd tooltips go into `body`, and a 17px scrollbar in
+  Firefox on Windows would shift the layout.
 
 **The server**
 - A change on the live hall server is outward-facing: only on the streamer's explicit yes.
@@ -167,7 +221,8 @@ stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local 
   and no stream (it drops the stream and every player). A closed session does not mean no stream: Branch Output sends
   while its eye is on.
 - `setup` rewrites the video settings and drops a live stream: it goes on only on a plain `"online":false` from
-  `/api/status`; a stream, silence or an error refuses it (`KINOZAL_FORCE_STREAM=1` overrides).
+  `/api/status`; a stream or an answer without it refuses it (`KINOZAL_FORCE_STREAM=1` overrides). Every command
+  first waits up to 30 s for Owncast to answer, as it does a few seconds after `up`.
 - `kinozal.sh` holds no operator-specific value and runs where the stack runs: no SSH, no copy of a secret elsewhere.
   A value bound for a URL or a `sed` pattern is checked for its shape (`checked()`).
 
@@ -176,7 +231,7 @@ stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local 
 - Comments, logs, tool output and test data are English; Russian stays only in what the web interface shows.
 - `custom.js`, `custom.css`, `tools/*.cjs`, `kinozal.sh` and the `Makefile` are split into named sections under
   `====` banners as wide as the existing ones, a blank line above a banner and none below; functions and multi-line
-  blocks are separated by a blank line. `docs/KINOZAL.md` and the tools refer to `custom.js` sections by name.
+  blocks are separated by a blank line. The tools refer to `custom.js` sections by name.
 - `kinozal.sh`: 2-space indent, `case` branches indented, clean under shellcheck.
 - The gate's Python: `ruff format` (width 120, hanging indents rather than alignment with the bracket), checked by
   `make -C kinozal lint`, applied by `make -C kinozal format`. A module keeps to one part of the mechanics; one that
@@ -187,10 +242,12 @@ stack behind a local Caddy and the Playwright setup: docs/KINOZAL.md, the local 
 - A change to the gate: `make -C kinozal check audit` (with a local Owncast for the chat tests); a change to its API
   also updates `src/twitch/local/film/` and its tests in the same change, or stays compatible with them.
 - A change to `custom.js` or `custom.css`: `node kinozal/tools/*.cjs` on a local Owncast; `moderation.cjs` and
-  `chat-scroll.cjs` also with `firefox`, the streamer's browser.
+  `chat-scroll.cjs` also with `firefox`, the streamer's browser. A change to a chat row's look or to the autoscroll
+  shifts row heights after virtuoso measured them: check «scrolled up → new lines → stays», «up by 12px while the chat
+  writes» and «holding the scrollbar up while the chat writes» in Chromium and Firefox.
 - A change to `gate/src/gate/web/`: Prettier, then the entry page, the code login and «Выйти» in a browser behind a
   local Caddy, with no CSP violation in the console. A blocked script fails silently.
 - The gate's dependencies: edit `gate/requirements*.in`, then `make -C kinozal lock`; `lock` keeps the pins it has,
   so a transitive upgrade needs a run with `--upgrade`.
-- `docs/KINOZAL.md` is the one reference: a change to behaviour, config or layout updates it in the same change, and
-  this file when a rule or the layout changes.
+- `docs/KINOZAL.md` is the person's guide: a change to setup, config, OBS, a film night or maintenance updates it in
+  the same change. A change to a mechanic, a rule or the layout updates this file and the module's docstring.

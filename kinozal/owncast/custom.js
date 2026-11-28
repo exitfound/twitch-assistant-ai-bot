@@ -1,5 +1,5 @@
 // Kinozal: custom JavaScript for the Owncast page, uploaded by kinozal.sh style.
-// Each "// ====" banner starts one feature. docs/KINOZAL.md describes them.
+// Each "// ====" banner starts one feature.
 (function () {
   "use strict";
 

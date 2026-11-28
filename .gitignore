@@ -23,3 +23,6 @@ logs/
 
 # The cinema hall (kinozal/): Playwright screenshots
 kinozal/tools/shots/
+
+# Local helper scripts, not part of the project
+/.ops/

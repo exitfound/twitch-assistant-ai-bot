@@ -12,9 +12,8 @@ ENV_FILE="$HERE/.env"
 usage() {
   cat <<'EOF'
 Usage: ./kinozal.sh <command>   (from kinozal/ on the server)
-  setup    Every Owncast setting, the styling included; refused while Owncast gets a stream
-           (KINOZAL_FORCE_STREAM=1 overrides)
-  style    The page: custom.css with the avatar, custom.js, the offline text; safe on a live stream
+  setup    Every Owncast setting, the styling included; refused while Owncast gets a stream (KINOZAL_FORCE_STREAM=1 overrides)
+  style    The page: custom.css with the avatar (KINOZAL_AVATAR), custom.js, the offline text; safe on a live stream
   link     The OBS chat dock link (the streamer's permanent login)
 Owncast is OWNCAST_API (default http://127.0.0.1:8080) with OWNCAST_ADMIN_PASSWORD.
 EOF
@@ -38,8 +37,23 @@ need() {
   done
 }
 
-# Read NAME from kinozal/.env, empty if absent
-from_env() { grep -m1 "^$1=" "$ENV_FILE" 2>/dev/null | cut -d= -f2- || true; }
+# Read NAME from kinozal/.env as compose does, empty if absent: "..." or '...' is the value inside the quotes,
+# an unquoted one ends before " #"; a CR and the spaces around it are dropped
+from_env() {
+  local value
+  value="$(grep -m1 "^$1=" "$ENV_FILE" 2>/dev/null | cut -d= -f2-)" || return 0
+  value="${value%$'\r'}"
+  value="${value#"${value%%[![:space:]]*}"}"
+  case "$value" in
+    \"*) value="${value#\"}" && value="${value%%\"*}" ;;
+    \'*) value="${value#\'}" && value="${value%%\'*}" ;;
+    *)
+      value="${value%%[[:space:]]#*}"
+      value="${value%"${value##*[![:space:]]}"}"
+      ;;
+  esac
+  printf '%s' "$value"
+}
 
 # conf NAME [default]. The environment wins over the .env, the default comes last
 conf() {
@@ -71,13 +85,19 @@ channel() { checked TWITCH_CHANNEL '[A-Za-z0-9_]+' "a Twitch login"; }
 # owncast admin API
 # ====================================================================================================================
 
-# Set API and AUTH (the admin login). curl reads the login from a file in this run's private directory:
+# Set API, STATUS (its /api/status) and AUTH (the admin login). Owncast takes a few seconds to answer after
+# docker compose up, so it gets 30. curl reads the login from a file in this run's private directory:
 # on its command line ps would show it
 owncast_open() {
-  local password
+  local password tries=30
   need curl python3
   API="$(conf OWNCAST_API http://127.0.0.1:8080)"
   API="${API%/}"
+  until STATUS="$(curl -fsS "$API/api/status" 2>/dev/null)"; do
+    tries=$((tries - 1))
+    [ "$tries" -gt 0 ] || die "Owncast does not answer at $API/api/status: nothing changed"
+    sleep 1
+  done
   password="$(conf OWNCAST_ADMIN_PASSWORD)"
   RUN_DIR="$(mktemp -d)"
   trap 'rm -rf "$RUN_DIR"' EXIT
@@ -123,15 +143,30 @@ report() {
 # Owncast keeps one offline text, custom.js swaps in the English one on the English page
 OFFLINE='Трансляция ещё не запущена или прервалась. Видео появится здесь само – обновлять страницу не нужно.'
 
-# Owncast cannot serve extra files, so the avatar goes into the CSS as a data URI (~6 KB).
+# Print the channel avatar as a data URI: KINOZAL_AVATAR (a path from kinozal/), else the neutral owncast/logo.png
+avatar_uri() {
+  local file mime
+  file="$(conf KINOZAL_AVATAR owncast/logo.png)"
+  [[ "$file" == /* ]] || file="$HERE/$file"
+  case "${file,,}" in
+    *.webp) mime=webp ;;
+    *.png) mime=png ;;
+    *.jpg | *.jpeg) mime=jpeg ;;
+    *) die "KINOZAL_AVATAR=$file: only .webp, .png, .jpg" ;;
+  esac
+  [ -f "$file" ] || die "KINOZAL_AVATAR=$file: no such file"
+  printf 'data:image/%s;base64,%s' "$mime" "$(base64 -w0 "$file")"
+}
+
+# Owncast cannot serve extra files, so the avatar goes into the CSS as a data URI.
 # try turns set -e off, hence the explicit return
 post_styles() {
   local avatar
-  avatar="$(base64 -w0 "$HERE/owncast/avatar.webp")" || return 1
+  avatar="$(avatar_uri)" || return 1
   {
     cat "$HERE/owncast/custom.css"
-    printf '\n/* the streamer'"'"'s avatar (owncast/avatar.webp, 128px) */\n'
-    printf '#kz-now .kz-ava { background-image: url("data:image/webp;base64,%s"); }\n' "$avatar"
+    printf '\n/* the channel avatar (KINOZAL_AVATAR) */\n'
+    printf '#kz-now .kz-ava { background-image: url("%s"); }\n' "$avatar"
   } | value | post customstyles
 }
 
@@ -176,18 +211,17 @@ print(json.dumps({"value": [{"key": sys.stdin.read(), "comment": "OBS Branch Out
 }
 
 cmd_setup() {
-  local chan force stream_key status
+  local chan force stream_key
   chan="$(channel)"
   force="$(flag KINOZAL_FORCE_STREAM)"
   # Without a key (a local Owncast for checks) the stream keys stay as they are
   stream_key="${OWNCAST_STREAM_KEY:-$(from_env OWNCAST_STREAM_KEY)}"
   owncast_open
 
-  # The video settings drop a live stream. Only a plain "online":false lets setup on: silence, an HTTP error or an
-  # answer without it counts as streaming
+  # The video settings drop a live stream. Only a plain "online":false lets setup on: an answer without it
+  # counts as streaming
   if [ "$force" != 1 ]; then
-    status="$(curl -fsS "$API/api/status")" || die "Owncast did not answer /api/status: nothing changed"
-    [[ "$status" == *'"online":false'* ]] ||
+    [[ "$STATUS" == *'"online":false'* ]] ||
       die "Owncast is getting a stream or says nothing of it: the video settings would drop a stream;" \
         "run after it or with KINOZAL_FORCE_STREAM=1"
   fi

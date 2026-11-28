@@ -640,6 +640,26 @@ async def test_cleanse_of_the_loser_curse_returns_nothing(db, fixed):
     assert (await get_roll(S, 'loser')).value == 5
 
 
+async def test_rollstat_shows_the_ward_after_a_cleanse_beside_the_shield(db):
+    """The ward and the shield keep off different things, so the standing carries both,
+    or a cleansed player would read the shield alone and think the ward never came."""
+    await save_roll(S, 'victim', 90, free_throw=True)
+    assert (await redeem(game.Action.CURSE, 'actor', 'victim')).ok
+    assert (await game.status(S, 'victim', limit=3)).ward_left is None
+    assert (await redeem(game.Action.CLEANSE, 'friend', 'victim')).ok
+    assert (await redeem(game.Action.SHIELD, 'victim')).ok
+    standing = await game.status(S, 'victim', limit=3)
+    assert standing.ward_left == Rewards.CLEANSE_PROTECT_MINUTES
+    assert standing.shield_left == Rewards.SHIELD_MINUTES
+    db_ = await get_db()
+    await db_.execute(
+        "UPDATE roll_actions SET created_at = datetime('now', ?) WHERE action = 'cleanse'",
+        (f'-{Rewards.CLEANSE_PROTECT_MINUTES} minutes',),
+    )
+    await db_.commit()
+    assert (await game.status(S, 'victim', limit=3)).ward_left is None
+
+
 async def test_cleanse_yourself_is_allowed(db):
     await save_roll(S, 'victim', 90, free_throw=True)
     assert (await redeem(game.Action.CURSE, 'actor', 'victim')).ok
@@ -1821,13 +1841,13 @@ async def test_the_choke_loop_steps_only_on_air_and_survives_a_failure(monkeypat
 
 def test_rollstat_says_each_effect_on_the_player():
     from src.roll.command import status_parts
-    standing = game.Standing(value=40, free_left=1, shield_left=3, shield_minutes_left=9, flask_left=2,
+    standing = game.Standing(value=40, free_left=1, shield_left=3, shield_minutes_left=9, ward_left=8, flask_left=2,
                              choke_left=4, choke_stacks=2, blessed_left=5, luck_left=6, luck_next=30,
                              luck_stacks=1, champion=('champ', 90), loser=('gop', 3))
     assert status_parts(standing, user='gop', target='gop') == [
         'texts.rollstat_self', 'texts.roll_free_left',
         # A bought shield is the one that holds: the champion's perk shield is not said beside it
-        'texts.rollstat_shield_left', 'texts.rollstat_flask',
+        'texts.rollstat_shield_left', 'texts.rollstat_ward', 'texts.rollstat_flask',
         'texts.rollstat_luck', 'texts.rollstat_choke', 'texts.rollstat_blessed',
         'texts.rollstat_loser', 'texts.roll_champion',
     ]

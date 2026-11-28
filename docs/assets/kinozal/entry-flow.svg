@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">Путь зрителя в кинозал</title>
+  <desc id="desc">Зритель берёт ссылку и код из команды !film, Caddy спрашивает шлюз и без cookie отправляет на страницу входа, вход через Twitch проверяет фолов или подписку, верный код ставит cookie, и Owncast открывает плеер и чат под ником из Twitch.</desc>
+  <defs><marker id="a" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L14 7 L0 14 z" fill="#BBAAFF"/></marker></defs>
+  <rect width="1200" height="340" rx="24" fill="#0B0B0B"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <text x="48" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5" fill="#9A9A9A">ПУТЬ ЗРИТЕЛЯ</text>
+    <g id="step-1">
+      <rect x="48" y="70" width="176" height="200" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+      <circle cx="78" cy="104" r="16" fill="#0B0B0B" stroke="#555" stroke-width="2"/>
+      <text x="78" y="111" font-size="18" font-weight="700" fill="#F2F2F2" text-anchor="middle">1</text>
+      <text x="104" y="113" font-size="24" font-weight="700" fill="#F2F2F2">Ссылка</text>
+      <text x="66" y="156" font-size="20" fill="#CFCFCF">!film в чате</text>
+      <text x="66" y="184" font-size="20" fill="#CFCFCF">Twitch: ссылка</text>
+      <text x="66" y="212" font-size="20" fill="#CFCFCF">и код сеанса</text>
+      <text x="66" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A">FILM_URL</text>
+    </g>
+    <path d="M232 170 L259 170" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <g id="step-2">
+      <rect x="280" y="70" width="176" height="200" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+      <circle cx="310" cy="104" r="16" fill="#0B0B0B" stroke="#555" stroke-width="2"/>
+      <text x="310" y="111" font-size="18" font-weight="700" fill="#F2F2F2" text-anchor="middle">2</text>
+      <text x="336" y="113" font-size="24" font-weight="700" fill="#F2F2F2">Caddy</text>
+      <text x="298" y="156" font-size="20" fill="#CFCFCF">без cookie –</text>
+      <text x="298" y="184" font-size="20" fill="#CFCFCF">страница</text>
+      <text x="298" y="212" font-size="20" fill="#CFCFCF">входа</text>
+      <text x="298" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A">/_gate/auth</text>
+    </g>
+    <path d="M464 170 L491 170" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <g id="step-3">
+      <rect x="512" y="70" width="176" height="200" rx="14" fill="#1A1A1A" stroke="#A970FF" stroke-width="2"/>
+      <circle cx="542" cy="104" r="16" fill="#0B0B0B" stroke="#A970FF" stroke-width="2"/>
+      <text x="542" y="111" font-size="18" font-weight="700" fill="#F2F2F2" text-anchor="middle">3</text>
+      <text x="568" y="113" font-size="24" font-weight="700" fill="#F2F2F2">Twitch</text>
+      <text x="530" y="156" font-size="20" fill="#CFCFCF">фолов или саб</text>
+      <text x="530" y="184" font-size="20" fill="#CFCFCF">на канал</text>
+      <text x="530" y="212" font-size="20" fill="#CFCFCF">или стример</text>
+      <text x="530" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A">cookie kzp</text>
+    </g>
+    <path d="M696 170 L723 170" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <g id="step-4">
+      <rect x="744" y="70" width="176" height="200" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+      <circle cx="774" cy="104" r="16" fill="#0B0B0B" stroke="#BBAAFF" stroke-width="2"/>
+      <text x="774" y="111" font-size="18" font-weight="700" fill="#F2F2F2" text-anchor="middle">4</text>
+      <text x="800" y="113" font-size="24" font-weight="700" fill="#F2F2F2">Код</text>
+      <text x="762" y="156" font-size="20" fill="#CFCFCF">код сеанса,</text>
+      <text x="762" y="184" font-size="20" fill="#CFCFCF">10 ошибок</text>
+      <text x="762" y="212" font-size="20" fill="#CFCFCF">за 10 минут</text>
+      <text x="762" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A">cookie kz</text>
+    </g>
+    <path d="M928 170 L955 170" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <g id="step-5">
+      <rect x="976" y="70" width="176" height="200" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+      <circle cx="1006" cy="104" r="16" fill="#0B0B0B" stroke="#BBAAFF" stroke-width="2"/>
+      <text x="1006" y="111" font-size="18" font-weight="700" fill="#F2F2F2" text-anchor="middle">5</text>
+      <text x="1032" y="113" font-size="24" font-weight="700" fill="#F2F2F2">Зал</text>
+      <text x="994" y="156" font-size="20" fill="#CFCFCF">плеер и чат</text>
+      <text x="994" y="184" font-size="20" fill="#CFCFCF">под ником</text>
+      <text x="994" y="212" font-size="20" fill="#CFCFCF">из Twitch</text>
+      <text x="994" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A">Owncast</text>
+    </g>
+    <text x="48" y="320" font-size="20" fill="#9A9A9A">Без приложения Twitch шага 3 нет: вход по одному коду. Новый сеанс отменяет все выданные cookie.</text>
+  </g>
+</svg>

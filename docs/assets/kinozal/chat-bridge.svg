@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Мост чатов кинозала</title>
+  <desc id="desc">Twitch → кинозал: бот отправляет строки чата Twitch в API шлюза, шлюз пишет их в чат Owncast от двойника «ник [TW]». Кинозал → Twitch: шлюз раз в 2 секунды читает чат Owncast и отправляет строку вошедшего через Twitch зрителя в Twitch от его имени с меткой; бот снимает метку и читает строку как обычную.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L14 7 L0 14 z" fill="#BBAAFF"/></marker>
+    <marker id="t" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L14 7 L0 14 z" fill="#A970FF"/></marker>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="#0B0B0B"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <text x="48" y="60" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5" fill="#9A9A9A">TWITCH → КИНОЗАЛ (БОТ)</text>
+    <rect x="48" y="84" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#A970FF" stroke-width="2"/>
+    <text x="68" y="122" font-size="24" font-weight="700" fill="#F2F2F2">Чат Twitch</text>
+    <text x="68" y="156" font-size="20" fill="#CFCFCF">строка зрителя</text>
+    <text x="68" y="184" font-size="20" fill="#CFCFCF">или ответ бота</text>
+    <path d="M290 143 L317 143" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <rect x="338" y="84" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+    <text x="358" y="122" font-size="24" font-weight="700" fill="#F2F2F2">Бот</text>
+    <text x="358" y="156" font-size="20" fill="#CFCFCF">FILM_BRIDGE,</text>
+    <text x="358" y="184" font-size="20" fill="#CFCFCF">очередь до 100</text>
+    <path d="M580 143 L607 143" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <rect x="628" y="84" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+    <text x="648" y="122" font-size="24" font-weight="700" fill="#F2F2F2">Шлюз</text>
+    <text x="648" y="156" font-size="20" fill="#CFCFCF">экранирует,</text>
+    <text x="648" y="184" font-size="20" fill="#CFCFCF">проверяет бан</text>
+    <path d="M870 143 L897 143" stroke="#BBAAFF" stroke-width="3" marker-end="url(#a)"/>
+    <rect x="918" y="84" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+    <text x="938" y="122" font-size="24" font-weight="700" fill="#F2F2F2">Owncast</text>
+    <text x="938" y="156" font-size="20" fill="#CFCFCF">строка от</text>
+    <text x="938" y="184" font-size="20" fill="#CFCFCF">«ник [TW]»</text>
+    <text x="48" y="300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5" fill="#9A9A9A">КИНОЗАЛ → TWITCH (ШЛЮЗ)</text>
+    <rect x="48" y="324" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+    <text x="68" y="362" font-size="24" font-weight="700" fill="#F2F2F2">Чат Owncast</text>
+    <text x="68" y="396" font-size="20" fill="#CFCFCF">строка того, кто</text>
+    <text x="68" y="424" font-size="20" fill="#CFCFCF">вошёл через Twitch</text>
+    <path d="M290 383 L317 383" stroke="#A970FF" stroke-width="3" marker-end="url(#t)"/>
+    <rect x="338" y="324" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#BBAAFF" stroke-width="2"/>
+    <text x="358" y="362" font-size="24" font-weight="700" fill="#F2F2F2">Шлюз</text>
+    <text x="358" y="396" font-size="20" fill="#CFCFCF">читает чат</text>
+    <text x="358" y="424" font-size="20" fill="#CFCFCF">раз в 2 секунды</text>
+    <path d="M580 383 L607 383" stroke="#A970FF" stroke-width="3" marker-end="url(#t)"/>
+    <rect x="628" y="324" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#A970FF" stroke-width="2"/>
+    <text x="648" y="362" font-size="24" font-weight="700" fill="#F2F2F2">Twitch</text>
+    <text x="648" y="396" font-size="20" fill="#CFCFCF">от имени зрителя,</text>
+    <text x="648" y="424" font-size="20" fill="#CFCFCF">с меткой 🎬 [KZ]</text>
+    <path d="M870 383 L897 383" stroke="#A970FF" stroke-width="3" marker-end="url(#t)"/>
+    <rect x="918" y="324" width="234" height="118" rx="14" fill="#1A1A1A" stroke="#555" stroke-width="2"/>
+    <text x="938" y="362" font-size="24" font-weight="700" fill="#F2F2F2">Бот</text>
+    <text x="938" y="396" font-size="20" fill="#CFCFCF">снимает метку:</text>
+    <text x="938" y="424" font-size="20" fill="#CFCFCF">команды работают</text>
+    <text x="600" y="234" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A" text-anchor="middle">POST /_gate/api/chat</text>
+    <text x="600" y="474" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#9A9A9A" text-anchor="middle">токен зрителя, user:write:chat</text>
+  </g>
+</svg>

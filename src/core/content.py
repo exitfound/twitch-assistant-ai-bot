@@ -63,7 +63,7 @@ REQUIRED = {
         'rollstat_self', 'rollstat_none', 'rollstat_cursed', 'rollstat_curse_doubled', 'rollstat_curse_hold',
         'rollstat_self_other', 'rollstat_none_other', 'rollstat_cursed_other', 'rollstat_curse_hold_other',
         'rollstat_flask_other', 'rollstat_choke_other',
-        'rollstat_shield_left', 'rollstat_perk_shield', 'rollstat_flask', 'rollstat_luck',
+        'rollstat_shield_left', 'rollstat_perk_shield', 'rollstat_ward', 'rollstat_flask', 'rollstat_luck',
         'rollstat_luck_cursed', 'rollstat_choke',
         'rollstat_blessed', 'rollstat_agony',
         'rollstat_loser', 'rollstat_nobody', 'rollstat_bad_input',

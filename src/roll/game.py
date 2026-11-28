@@ -354,6 +354,7 @@ class Standing:
     curse_power: int | None = None          # how many times АГОНИЯ doubled the curse, None – not doubled
     shield_left: int | None = None          # a shield bought with points: minutes left
     shield_minutes_left: int | None = None  # the previous stream's champion shield
+    ward_left: int | None = None            # the ward after a cleanse keeps curses off: minutes left
     flask_left: int | None = None           # a swap holds their roll: minutes left
     luck_left: int | None = None            # the luck flask holds: minutes left
     luck_next: int | None = None            # and the chance of the top their next throw has, percent
@@ -396,6 +397,8 @@ async def status(session_id: str, user: str, *, limit: int, unlimited: bool = Fa
         curse_power=row.curse_power if curse and (row.curse_power or 1) > 1 else None,
         shield_left=await _shield_left(session_id, user),
         shield_minutes_left=left,
+        # Under a curse the ward has nothing to keep off: only АГОНИЯ curses through it
+        ward_left=await _cleanse_protection_left(session_id, user) if curse is None else None,
         flask_left=await _flask_left(session_id, user),
         luck_left=rules.whole_minutes(run.end - now) if run else None,
         luck_next=luck_next,

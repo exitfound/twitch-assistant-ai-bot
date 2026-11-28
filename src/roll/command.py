@@ -158,7 +158,7 @@ def _roll_line(standing: game.Standing, user: str, target: str, suffix: str) -> 
 
 
 def _protection_lines(standing: game.Standing, target: str, suffix: str) -> list[str]:
-    """Free throws, the curse, the shields and the swap."""
+    """Free throws, the curse, the shields, the ward and the swap."""
     parts = []
     if standing.free_left is not None:
         parts.append(Content.text('roll_free_left', free_left=standing.free_left))
@@ -173,6 +173,8 @@ def _protection_lines(standing: game.Standing, target: str, suffix: str) -> list
         parts.append(Content.text('rollstat_shield_left', minutes=standing.shield_left))
     elif standing.shield_minutes_left is not None:
         parts.append(Content.text('rollstat_perk_shield', minutes=standing.shield_minutes_left))
+    if standing.ward_left is not None:
+        parts.append(Content.text('rollstat_ward', minutes=standing.ward_left))
     if standing.flask_left is not None:
         parts.append(Content.text(f'rollstat_flask{suffix}', target=target, minutes=standing.flask_left))
     return parts
